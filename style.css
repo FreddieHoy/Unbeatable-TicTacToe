@@ -2,9 +2,11 @@
   box-sizing: border-box;
   font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
 }
+
 body {
   margin: 0;
 }
+
 .container {
   width: 800px;
   height: 500px;
@@ -12,48 +14,67 @@ body {
   border-radius: 5px;
   display: flex;
   margin: 60px auto;
-  box-shadow: 0px 0px 15px 0px rgba(55,55,55,0.3)
+  box-shadow: 0 0 15px 0 rgba(55, 55, 55, 0.3);
 }
-.info{
+
+.info {
   text-align: center;
 }
+
 .lineup {
   display: flex;
   width: 100%;
   align-items: center;
   justify-content: space-around;
 }
+
 .lineup > div {
   text-align: left;
 }
+
 .whoStarts {
   margin: 20px 0;
 }
+
+label {
+  cursor: pointer;
+}
+
 .startGame {
   padding: 10px 50px;
   font-size: 16px;
   margin-bottom: 10px;
   cursor: pointer;
 }
+
 .infoBox {
   border-top: 1px solid grey;
   height: 164px;
   padding: 50px 0;
   font-size: 30px;
 }
+
+.infoBox[data-result="win"] {
+  color: green;
+}
+
+.infoBox[data-result="draw"] {
+  color: grey;
+}
+
 .board {
   display: flex;
   flex-wrap: wrap;
   width: 500px;
   border-left: 2px solid black;
 }
+
 .gridSquare {
   height: calc(100% / 3);
   width: calc(100% / 3);
   border: 1px solid black;
   padding: 20px 0;
   text-align: center;
-  margin: none;
   font-size: 100px;
   cursor: pointer;
 }

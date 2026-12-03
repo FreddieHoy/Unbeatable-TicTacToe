@@ -1,24 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Mocha Tests</title>
-  <link href="https://cdn.rawgit.com/mochajs/mocha/2.2.5/mocha.css" rel="stylesheet" />
+  <title>Unbeatable TicTacToe tests</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mocha@12.0.3/mocha.css">
 </head>
 <body>
   <div id="mocha"></div>
-  <script src="https://cdn.rawgit.com/Automattic/expect.js/0.3.1/index.js"></script>
-  <script src="https://cdn.rawgit.com/chaijs/chai/3.5.0/chai.js"></script>
-  <script src="https://cdn.rawgit.com/mochajs/mocha/2.2.5/mocha.js"></script>
-  <script src="../app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mocha@12.0.3/mocha.js"></script>
   <script>
-    const mocha = window.mocha;
-    mocha.setup('bdd');
+    mocha.setup({ ui: 'bdd', checkLeaks: true })
   </script>
-  <script src="tests.js"></script>
-  <script>
-    mocha.checkLeaks();
-    mocha.run();
+  <script type="module" src="tests.js"></script>
+  <script type="module">
+    mocha.run()
   </script>
 </body>
 </html>
