@@ -1,96 +1,102 @@
-/* global describe, it */
-/* eslint-disable no-undef */
+import { expect } from 'https://cdn.jsdelivr.net/npm/chai@6.3.0/index.js'
+import { X, O, bestMove, emptyBoard, emptySquares, hasWon, minimax } from '../game.js'
 
-const chai = window.chai
-const expect = chai.expect
+// Boards are written row by row as 9 characters, with '.' for an empty square.
+const parse = cells => [...cells].map(cell => (cell === '.' ? null : cell))
 
-// ---- testing for Computer logic
-
-describe('The getBoardState() function', () => {
-  it('should an array with length 9', () => {
-    expect(getBoardState()).to.have.length(9)
+describe('emptySquares()', () => {
+  it('returns the index of every empty square', () => {
+    expect(emptySquares(parse('XO.......'))).to.deep.equal([2, 3, 4, 5, 6, 7, 8])
+    expect(emptySquares(parse('XOOXX..O.'))).to.deep.equal([5, 6, 8])
   })
-  it('should be an array', () => {
-    expect(getBoardState()).to.be.an('array')
+
+  it('returns an empty array for a full board', () => {
+    expect(emptySquares(parse('XOXXOOOXX'))).to.deep.equal([])
   })
 })
 
-describe('The minimax() recursive function', () => {
-  it('should return an object', () => {
-    expect(minimax(['X', 1, 2, 3, 4, 5, 6, 7, 8], 'O')).to.be.an('object')
-    expect(minimax([], 'X')).to.be.an('object')
-    expect(minimax(['X', 1, 2, 3, 4, 5, 6, 7, 8], 'O')).to.be.an('object')
+describe('hasWon()', () => {
+  it('is false on an empty board', () => {
+    expect(hasWon(emptyBoard(), X)).to.equal(false)
   })
-  it('should return the correct object', () => {
-    expect(minimax(['X', 1, 2, 'O', 'O', 5, 6, 7, 'X'], 'O')).to.deep.eq({index: 1, score: 10})
-    expect(minimax(['X', 'X', 2, 3, 'O', 5, 6, 7, 8], 'O')).to.deep.eq({index: 2, score: 0})
-    expect(minimax(['X', 1, 2, 3, 'O', 5, 'X', 7, 8], 'O')).to.deep.eq({index: 3, score: 0})
-    expect(minimax(['O', 1, 2, 3, 'O', 5, 'X', 'O', 'X'], 'O')).to.deep.eq({index: 1, score: 10})
-    expect(minimax(['X', 'X', 2, 'O', 'O', 5, 6, 7, 8], 'X')).to.deep.eq({ index: 2, score: -10})
+
+  it('detects every row, column and diagonal', () => {
+    const lines = [
+      'XXX......',
+      '...XXX...',
+      '......XXX',
+      'X..X..X..',
+      '.X..X..X.',
+      '..X..X..X',
+      'X...X...X',
+      '..X.X.X..'
+    ]
+    for (const line of lines) expect(hasWon(parse(line), X), line).to.equal(true)
   })
-  it('should return no .index with empty string or empty array', () => {
-    expect(minimax(['X', 'X', 2, 'O', 'O', 5, 6, 7, 8], '')).to.deep.eq({score: 0})
-    expect(minimax([], 'X')).to.deep.eq({score: 0})
+
+  it('only counts the given symbol', () => {
+    expect(hasWon(parse('XXX.OO...'), X)).to.equal(true)
+    expect(hasWon(parse('XXX.OO...'), O)).to.equal(false)
+  })
+
+  it('needs all three squares of a line', () => {
+    expect(hasWon(parse('X..XX....'), X)).to.equal(false)
+    expect(hasWon(parse('.XXX.....'), X)).to.equal(false)
+    expect(hasWon(parse('X.....X.X'), X)).to.equal(false)
   })
 })
 
-describe('The availableSquares() function', () => {
-  it('should return the available Squares', () => {
-    expect(avialableSquares(['X', 'O', 2, 3, 4, 5, 6, 7, 8])).to.deep.eq([2, 3, 4, 5, 6, 7, 8])
-    expect(avialableSquares(['X', 'O', 2, 3, 4, 5, 6, 7, 8])).to.deep.eq([2, 3, 4, 5, 6, 7, 8])
-    expect(avialableSquares(['X', 'O', 'O', 'X', 'X', 5, 6, 'O', 8])).to.deep.eq([5, 6, 8])
+describe('minimax()', () => {
+  it('takes a win straight away', () => {
+    expect(minimax(parse('X..OO...X'), O)).to.deep.equal({ index: 5, score: 9 })
+    expect(minimax(parse('O...O.XOX'), O)).to.deep.equal({ index: 1, score: 9 })
+    expect(minimax(parse('XX.OO....'), X)).to.deep.equal({ index: 2, score: -9 })
   })
-  it('should return an array', () => {
-    expect(avialableSquares(['X', 'O', 2, 3, 4, 5, 6, 7, 8])).to.be.an('array')
+
+  it('blocks the opponent', () => {
+    expect(minimax(parse('XX..O....'), O)).to.deep.equal({ index: 2, score: 0 })
+    expect(minimax(parse('X...O.X..'), O)).to.deep.equal({ index: 3, score: 0 })
+  })
+
+  it('returns only a score once the game is over', () => {
+    expect(minimax(parse('XXXOO....'), O)).to.deep.equal({ score: -10 })
+    expect(minimax(parse('XOXXOOOXX'), X)).to.deep.equal({ score: 0 })
   })
 })
 
-describe('The winning() function', () => {
-  it('should return a boolean', () => {
-    expect(winning(['X', 1, 2, 3, 4, 5, 6, 7, 8], 'O')).to.be.an('boolean')
-    expect(winning([], 'X')).to.be.an('boolean')
+describe('bestMove()', () => {
+  it('opens in the centre', () => {
+    expect(bestMove(emptyBoard(), X)).to.equal(4)
   })
-  it('should return the correct boolean', () => {
-    expect(winning([], 'X')).to.be.false
-    expect(winning(['X', 1, 2, 3, 4, 5, 6, 7, 8], 'O')).to.be.false
-    expect(winning(['X', 'X', 'X', 3, 'O', 'O', 6, 7, 8], 'O')).to.be.false
-    expect(winning(['X', 'X', 'X', 3, 'O', 'O', 6, 7, 8], 'X')).to.be.true
-  })
-})
 
-// ---- Testing for results logic
+  it('answers the centre with a corner, and anything else with the centre', () => {
+    expect(bestMove(parse('....X....'), O)).to.equal(0)
+    expect(bestMove(parse('X........'), O)).to.equal(4)
+    expect(bestMove(parse('.X.......'), O)).to.equal(4)
+  })
 
-describe('The checkWin() function', () => {
-  it('should return a boolean', () => {
-    expect(checkWin([0, 1, 2])).to.be.a('boolean')
-    expect(checkWin([0, 0, 0])).to.be.a('boolean')
-    expect(checkWin([])).to.be.a('boolean')
-  })
-  it('should return the correct boolean', () => {
-    expect(checkWin([0, 1, 2])).to.eq(true)
-    expect(checkWin([3, 4, 5])).to.eq(true)
-    expect(checkWin([6, 7, 8])).to.eq(true)
-    expect(checkWin([0, 3, 6])).to.eq(true)
-    expect(checkWin([1, 4, 7])).to.eq(true)
-    expect(checkWin([2, 5, 8, 3, 9])).to.eq(true)
-    expect(checkWin([0, 4, 8, 2, 1])).to.eq(true)
-    expect(checkWin([2, 4, 6, 1, 5])).to.eq(true)
-    expect(checkWin([0, 3, 4])).to.eq(false)
-    expect(checkWin([2, 1, 3])).to.eq(false)
-    expect(checkWin([0, 8, 6])).to.eq(false)
-  })
-  it('should return false if given an empty array', () => {
-    expect(checkWin([])).to.eq(false)
-  })
-  it('should return a boolean', () => {
-    expect(checkWin([0, 1, 2])).to.be.a('boolean')
-    expect(checkWin([0, 0, 0])).to.be.a('boolean')
-    expect(checkWin([])).to.be.a('boolean')
-  })
-})
+  it('never loses, whatever the opponent plays', () => {
+    const results = { win: 0, draw: 0, loss: 0 }
 
-describe('The checkDraw() function', () => {
-  it('should return a boolean', () => {
-    expect(checkDraw()).to.be.an('boolean')
+    const playOut = (board, toMove, computer) => {
+      const opponent = toMove === X ? O : X
+      if (hasWon(board, opponent)) return results[opponent === computer ? 'win' : 'loss']++
+      const squares = emptySquares(board)
+      if (squares.length === 0) return results.draw++
+
+      const candidates = toMove === computer ? [bestMove(board, computer)] : squares
+      for (const index of candidates) {
+        board[index] = toMove
+        playOut(board, opponent, computer)
+        board[index] = null
+      }
+    }
+
+    for (const computer of [X, O]) {
+      for (const first of [X, O]) playOut(emptyBoard(), first, computer)
+    }
+
+    expect(results.loss).to.equal(0)
+    expect(results.win + results.draw).to.equal(1162)
   })
 })
